@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدير الاشتراكات | تتبع وإلغاء اشتراكاتك بسهولة</title>
+
+<!-- SEO Primary -->
+<meta name="description" content="أداة مجانية لإدارة اشتراكاتك الشهرية. تتبع Netflix وSpotify وغيرها، الغِ غير المهم، ووفّر المال مع مساعد ذكاء اصطناعي.">
+<meta name="keywords" content="مدير الاشتراكات, إدارة الاشتراكات, توفير المال, إلغاء الاشتراكات, تتبع المصاريف, subscription manager, اشتراكات شهرية">
+<meta name="author" content="مدير الاشتراكات">
+<meta name="robots" content="index, follow">
+<meta name="language" content="Arabic">
+
+<!-- Open Graph (Facebook, WhatsApp, LinkedIn) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="مدير الاشتراكات | وفّر المال وتحكم في اشتراكاتك">
+<meta property="og:description" content="أداة مجانية ذكية لتتبع وإدارة جميع اشتراكاتك الشهرية. اكتشف كم تدفع وأين تهدر المال.">
+<meta property="og:locale" content="ar_SA">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="مدير الاشتراكات | وفّر المال">
+<meta name="twitter:description" content="أداة مجانية لإدارة اشتراكاتك وتوفير المال مع مساعد ذكاء اصطناعي.">
+
+<!-- Canonical -->
+<link rel="canonical" href="https://your-domain.com/">
+
+<!-- Schema.org structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "مدير الاشتراكات",
+  "description": "أداة مجانية لإدارة وتتبع الاشتراكات الشهرية وتوفير المال",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "SAR"
+  },
+  "inLanguage": ["ar", "en"]
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #eeece8;
+    --text: #1a1a18;
+    --text2: #6b6b67;
+    --text3: #999993;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --info-bg: #e6f1fb;
+    --info-text: #185fa5;
+    --success-bg: #eaf3de;
+    --success-text: #3b6d11;
+    --warn-bg: #faeeda;
+    --warn-text: #854f0b;
+    --danger-bg: #fcebeb;
+    --danger-text: #a32d2d;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #1c1c1a;
+    --bg2: #252523;
+    --bg3: #2e2e2b;
+    --text: #f0ede6;
+    --text2: #a09d96;
+    --text3: #6b6866;
+    --border: rgba(255,255,255,0.1);
+    --border2: rgba(255,255,255,0.18);
+    --info-bg: #0c447c;
+    --info-text: #b5d4f4;
+    --success-bg: #27500a;
+    --success-text: #c0dd97;
+    --warn-bg: #633806;
+    --warn-text: #fac775;
+    --danger-bg: #791f1f;
+    --danger-text: #f7c1c1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; transition: background .2s, color .2s; }
+  .container { max-width: 780px; margin: 0 auto; padding: 1.5rem 1rem; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px; }
+  .header h1 { font-size: 22px; font-weight: 600; }
+  .header-btns { display: flex; gap: 8px; }
+  .pill-btn { padding: 5px 13px; border-radius: 20px; font-size: 12px; border: 1px solid var(--border2); background: transparent; color: var(--text2); cursor: pointer; transition: all .15s; }
+  .pill-btn.active { background: var(--info-bg); color: var(--info-text); border-color: transparent; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  @media(max-width:500px){ .stats { grid-template-columns: repeat(2,1fr); } }
+  .stat { background: var(--bg); border-radius: var(--radius); padding: .8rem 1rem; border: 1px solid var(--border); }
+  .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .stat-value { font-size: 20px; font-weight: 600; }
+  .stat-value.danger { color: var(--danger-text); }
+  .stat-value.warn { color: var(--warn-text); }
+  .remind { background: var(--warn-bg); color: var(--warn-text); border-radius: var(--radius); padding: .65rem 1rem; margin-bottom: 1rem; font-size: 13px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+  .tab { padding: 8px 16px; font-size: 13px; border: none; background: transparent; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: color .15s; }
+  .tab.active { color: var(--info-text); border-bottom-color: var(--info-text); }
+  .filters { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .filters input, .filters select { padding: 7px 11px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--bg); font-size: 13px; color: var(--text); font-family: inherit; }
+  .filters input { flex: 1; min-width: 130px; }
+  .subs-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.5rem; }
+  .sub-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .85rem 1rem; display: flex; align-items: center; gap: 12px; transition: border-color .15s; }
+  .sub-card:hover { border-color: var(--border2); }
+  .sub-card.cancelled { opacity: .4; }
+  .sub-card.renew-soon { border-color: var(--warn-text); }
+  .sub-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; background: var(--bg2); }
+  .sub-info { flex: 1; min-width: 0; }
+  .sub-name { font-size: 14px; font-weight: 600; }
+  .sub-meta { font-size: 11px; color: var(--text2); margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .badge { font-size: 10px; padding: 2px 7px; border-radius: 8px; font-weight: 500; }
+  .badge-imp { background: var(--success-bg); color: var(--success-text); }
+  .badge-unimp { background: var(--warn-bg); color: var(--warn-text); }
+  .badge-cat { background: var(--bg2); color: var(--text2); border: 1px solid var(--border); }
+  .badge-renew { background: var(--warn-bg); color: var(--warn-text); }
+  .sub-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .sub-price { font-size: 14px; font-weight: 600; text-align: center; }
+  .sub-price-ann { font-size: 10px; color: var(--text3); text-align: center; }
+  .btn-sm { padding: 4px 11px; border-radius: 7px; font-size: 12px; cursor: pointer; font-family: inherit; transition: background .15s; }
+  .btn-cancel { border: 1px solid var(--danger-text); background: transparent; color: var(--danger-text); }
+  .btn-cancel:hover { background: var(--danger-bg); }
+  .btn-restore { border: 1px solid var(--border2); background: transparent; color: var(--text2); }
+  .add-form { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; }
+  .form-title { font-size: 15px; font-weight: 600; margin-bottom: 1rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  @media(max-width:480px){ .form-grid { grid-template-columns: 1fr; } }
+  .form-grid input, .form-grid select, .form-row input, .form-row select { padding: 8px 11px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--bg2); font-size: 13px; color: var(--text); font-family: inherit; width: 100%; }
+  .form-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .form-row input, .form-row select { flex: 1; min-width: 120px; }
+  .btn-primary { padding: 8px 20px; border-radius: var(--radius); background: var(--info-bg); color: var(--info-text); border: none; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity .15s; }
+  .btn-primary:hover { opacity: .85; }
+  .chart-section { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 1rem; }
+  .chart-wrap { max-height: 260px; display: flex; justify-content: center; margin-bottom: 1.5rem; }
+  .bars { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 12px; color: var(--text2); width: 72px; text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 8px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width .5s; }
+  .bar-val { font-size: 12px; font-weight: 600; width: 55px; text-align: left; flex-shrink: 0; }
+  .ai-section { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; }
+  .ai-msgs { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; margin-bottom: 10px; padding: 4px 0; }
+  .ai-msg { font-size: 13px; padding: 8px 12px; border-radius: 10px; line-height: 1.6; max-width: 85%; }
+  .ai-msg.user { background: var(--info-bg); color: var(--info-text); align-self: flex-start; }
+  .ai-msg.bot { background: var(--bg2); color: var(--text); align-self: flex-end; border: 1px solid var(--border); }
+  .ai-msg.loading { color: var(--text3); font-style: italic; }
+  .ai-input-row { display: flex; gap: 8px; }
+  .ai-input-row input { flex: 1; padding: 9px 12px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--bg2); font-size: 13px; color: var(--text); font-family: inherit; }
+  .empty { text-align: center; color: var(--text3); font-size: 13px; padding: 2rem 0; }
+  .section { display: none; }
+  .section.active { display: block; }
+  input:focus, select:focus { outline: 2px solid var(--info-text); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1 id="t-title">اشتراكاتي</h1>
+    <div class="header-btns">
+      <button class="pill-btn active" onclick="setLang('ar')" id="btn-ar">عربي</button>
+      <button class="pill-btn" onclick="setLang('en')" id="btn-en">English</button>
+      <button class="pill-btn" onclick="toggleDark()" id="btn-dark">🌙</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label" id="t-monthly">شهري</div><div class="stat-value" id="s-monthly">$0</div></div>
+    <div class="stat"><div class="stat-label" id="t-annual">سنوي</div><div class="stat-value" id="s-annual">$0</div></div>
+    <div class="stat"><div class="stat-label" id="t-active">نشط</div><div class="stat-value" id="s-active">0</div></div>
+    <div class="stat"><div class="stat-label" id="t-save">يمكن توفيره</div><div class="stat-value danger" id="s-save">$0</div></div>
+  </div>
+
+  <div id="remind-area"></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('list')" id="tab-list">القائمة</button>
+    <button class="tab" onclick="setTab('add')" id="tab-add">➕ إضافة</button>
+    <button class="tab" onclick="setTab('chart')" id="tab-chart">📊 الرسم البياني</button>
+    <button class="tab" onclick="setTab('ai')" id="tab-ai">🤖 المساعد</button>
+  </div>
+
+  <!-- LIST -->
+  <div class="section active" id="sec-list">
+    <div class="filters">
+      <input id="search-input" placeholder="بحث..." oninput="renderList()">
+      <select id="filter-cat" onchange="renderList()">
+        <option value="all">الكل</option>
+        <option value="ent">ترفيه</option>
+        <option value="work">عمل</option>
+        <option value="edu">تعليم</option>
+        <option value="health">صحة</option>
+        <option value="other">أخرى</option>
+      </select>
+      <select id="filter-imp" onchange="renderList()">
+        <option value="all">الكل</option>
+        <option value="imp">مهم</option>
+        <option value="unimp">غير مهم</option>
+      </select>
+    </div>
+    <div class="subs-list" id="subs-list"></div>
+  </div>
+
+  <!-- ADD -->
+  <div class="section" id="sec-add">
+    <div class="add-form">
+      <div class="form-title" id="t-addTitle">إضافة اشتراك جديد</div>
+      <div class="form-grid">
+        <input id="f-name" placeholder="الاسم">
+        <input id="f-price" type="number" placeholder="السعر ($)" min="0" step="0.01">
+        <select id="f-cat">
+          <option value="ent">ترفيه</option>
+          <option value="work">عمل</option>
+          <option value="edu">تعليم</option>
+          <option value="health">صحة</option>
+          <option value="other">أخرى</option>
+        </select>
+        <input id="f-date" type="date">
+      </div>
+      <div class="form-row" style="margin-bottom:12px">
+        <select id="f-imp">
+          <option value="1">مهم</option>
+          <option value="0">غير مهم</option>
+        </select>
+        <input id="f-icon" placeholder="أيقونة Emoji مثل 🎯">
+      </div>
+      <button class="btn-primary" onclick="addSub()" id="t-addBtn">إضافة ↗</button>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div class="section" id="sec-chart">
+    <div class="chart-section">
+      <div class="section-title" id="t-chartTitle">توزيع المصاريف حسب الفئة</div>
+      <div class="chart-wrap"><canvas id="myChart"></canvas></div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+
+  <!-- AI -->
+  <div class="section" id="sec-ai">
+    <div class="ai-section">
+      <div class="section-title" id="t-aiTitle">المساعد الذكي</div>
+      <div class="ai-msgs" id="ai-msgs">
+        <div class="ai-msg bot" id="ai-welcome">مرحباً! اسألني عن اشتراكاتك وكيف توفر المال.</div>
+      </div>
+      <div class="ai-input-row">
+        <input type="text" id="ai-input" placeholder="اكتب سؤالك..." onkeydown="if(event.key==='Enter')sendAI()">
+        <button class="btn-primary" onclick="sendAI()" id="t-send">إرسال ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TR = {
+  ar: {
+    title:'اشتراكاتي', monthly:'شهري', annual:'سنوي', active:'نشط', save:'يمكن توفيره',
+    list:'القائمة', add:'➕ إضافة', chart:'📊 الرسم البياني', ai:'🤖 المساعد',
+    search:'بحث...', all:'الكل', imp:'مهم', unimp:'غير مهم',
+    cancel:'إلغاء', restore:'استعادة',
+    addTitle:'إضافة اشتراك جديد', addBtn:'إضافة ↗',
+    chartTitle:'توزيع المصاريف حسب الفئة',
+    aiTitle:'المساعد الذكي', aiWelcome:'مرحباً! اسألني عن اشتراكاتك وكيف توفر المال.',
+    aiPlaceholder:'اكتب سؤالك...', send:'إرسال ↗',
+    renewSoon:'تتجدد قريباً', noSubs:'لا توجد اشتراكات',
+    cats:{ent:'ترفيه', work:'عمل', edu:'تعليم', health:'صحة', other:'أخرى'},
+    impOpt:'مهم', unimpOpt:'غير مهم', thinking:'جاري التفكير...', err:'تعذّر الاتصال',
+    namePH:'الاسم', pricePH:'السعر ($)', iconPH:'أيقونة Emoji مثل 🎯', dark:'🌙'
+  },
+  en: {
+    title:'My Subscriptions', monthly:'Monthly', annual:'Annual', active:'Active', save:'Can save',
+    list:'List', add:'➕ Add', chart:'📊 Chart', ai:'🤖 Assistant',
+    search:'Search...', all:'All', imp:'Important', unimp:'Not important',
+    cancel:'Cancel', restore:'Restore',
+    addTitle:'Add new subscription', addBtn:'Add ↗',
+    chartTitle:'Spending by category',
+    aiTitle:'AI Assistant', aiWelcome:'Hi! Ask me about your subscriptions and how to save money.',
+    aiPlaceholder:'Type your question...', send:'Send ↗',
+    renewSoon:'Renewing soon', noSubs:'No subscriptions found',
+    cats:{ent:'Entertainment', work:'Work', edu:'Education', health:'Health', other:'Other'},
+    impOpt:'Important', unimpOpt:'Not important', thinking:'Thinking...', err:'Could not connect',
+    namePH:'Name', pricePH:'Price ($)', iconPH:'Emoji icon e.g. 🎯', dark:'🌙'
+  }
+};
+
+let lang = 'ar', dark = false, activeTab = 'list', chartInst = null;
+let nextId = 7;
+
+let subs = [
+  {id:1, name:'Netflix', icon:'🎬', price:15.99, cat:'ent', important:true, cancelled:false, renewDate:'2026-03-20'},
+  {id:2, name:'Spotify', icon:'🎵', price:9.99, cat:'ent', important:true, cancelled:false, renewDate:'2026-03-25'},
+  {id:3, name:'Adobe CC', icon:'🎨', price:54.99, cat:'work', important:false, cancelled:false, renewDate:'2026-04-01'},
+  {id:4, name:'Gym App', icon:'💪', price:4.99, cat:'health', important:false, cancelled:false, renewDate:'2026-03-18'},
+  {id:5, name:'iCloud', icon:'☁️', price:2.99, cat:'work', important:true, cancelled:false, renewDate:'2026-03-30'},
+  {id:6, name:'Duolingo+', icon:'🦜', price:6.99, cat:'edu', important:false, cancelled:false, renewDate:'2026-04-10'},
+];
+
+function T(k){ return TR[lang][k] || k; }
+function Tc(k){ return TR[lang].cats[k] || k; }
+
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('btn-ar').classList.toggle('active', l === 'ar');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  updateTranslations();
+  renderStats();
+  renderReminders();
+  renderList();
+  if (activeTab === 'chart') renderChart();
+}
+
+function toggleDark() {
+  dark = !dark;
+  document.body.setAttribute('data-theme', dark ? 'dark' : '');
+  document.getElementById('btn-dark').textContent = dark ? '☀️' : '🌙';
+}
+
+function updateTranslations() {
+  document.getElementById('t-title').textContent = T('title');
+  document.getElementById('t-monthly').textContent = T('monthly');
+  document.getElementById('t-annual').textContent = T('annual');
+  document.getElementById('t-active').textContent = T('active');
+  document.getElementById('t-save').textContent = T('save');
+  document.getElementById('tab-list').textContent = T('list');
+  document.getElementById('tab-add').textContent = T('add');
+  document.getElementById('tab-chart').textContent = T('chart');
+  document.getElementById('tab-ai').textContent = T('ai');
+  document.getElementById('t-addTitle').textContent = T('addTitle');
+  document.getElementById('t-addBtn').textContent = T('addBtn');
+  document.getElementById('t-chartTitle').textContent = T('chartTitle');
+  document.getElementById('t-aiTitle').textContent = T('aiTitle');
+  document.getElementById('t-send').textContent = T('send');
+  document.getElementById('search-input').placeholder = T('search');
+  document.getElementById('ai-input').placeholder = T('aiPlaceholder');
+  document.getElementById('f-name').placeholder = T('namePH');
+  document.getElementById('f-price').placeholder = T('pricePH');
+  document.getElementById('f-icon').placeholder = T('iconPH');
+  document.getElementById('ai-welcome').textContent = T('aiWelcome');
+  const fc = document.getElementById('filter-cat');
+  fc.options[0].text = T('all');
+  const cats = ['ent','work','edu','health','other'];
+  cats.forEach((c,i) => { fc.options[i+1].text = Tc(c); });
+  const fi = document.getElementById('filter-imp');
+  fi.options[0].text = T('all');
+  fi.options[1].text = T('imp');
+  fi.options[2].text = T('unimp');
+  const fcat = document.getElementById('f-cat');
+  cats.forEach((c,i) => { fcat.options[i].text = Tc(c); });
+  const fimp = document.getElementById('f-imp');
+  fimp.options[0].text = T('impOpt');
+  fimp.options[1].text = T('unimpOpt');
+}
+
+function setTab(t) {
+  activeTab = t;
+  ['list','add','chart','ai'].forEach(x => {
+    document.getElementById('tab-'+x).classList.toggle('active', x === t);
+    document.getElementById('sec-'+x).classList.toggle('active', x === t);
+  });
+  if (t === 'chart') renderChart();
+}
+
+function renderStats() {
+  const active = subs.filter(s => !s.cancelled);
+  const monthly = active.reduce((a,s) => a + s.price, 0);
+  const saveable = active.filter(s => !s.important).reduce((a,s) => a + s.price, 0);
+  document.getElementById('s-monthly').textContent = '$' + monthly.toFixed(2);
+  document.getElementById('s-annual').textContent = '$' + (monthly * 12).toFixed(0);
+  document.getElementById('s-active').textContent = active.length;
+  document.getElementById('s-save').textContent = '$' + saveable.toFixed(2);
+}
+
+function renderReminders() {
+  const today = new Date();
+  const soon = subs.filter(s => {
+    if (s.cancelled) return false;
+    const d = new Date(s.renewDate);
+    const diff = (d - today) / (1000 * 60 * 60 * 24);
+    return diff >= 0 && diff <= 7;
+  });
+  const el = document.getElementById('remind-area');
+  if (soon.length === 0) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="remind">🔔 ${T('renewSoon')}: ${soon.map(s => s.name).join('، ')}</div>`;
+}
+
+function renderList() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const cat = document.getElementById('filter-cat').value;
+  const imp = document.getElementById('filter-imp').value;
+  const today = new Date();
+
+  let filtered = subs.filter(s => {
+    if (q && !s.name.toLowerCase().includes(q)) return false;
+    if (cat !== 'all' && s.cat !== cat) return false;
+    if (imp === 'imp' && !s.important) return false;
+    if (imp === 'unimp' && s.important) return false;
+    return true;
+  });
+
+  const el = document.getElementById('subs-list');
+  if (filtered.length === 0) { el.innerHTML = `<div class="empty">${T('noSubs')}</div>`; return; }
+
+  el.innerHTML = filtered.map(s => {
+    const d = new Date(s.renewDate);
+    const diff = (d - today) / (1000 * 60 * 60 * 24);
+    const soon = !s.cancelled && diff >= 0 && diff <= 7;
+    return `<div class="sub-card${s.cancelled?' cancelled':''}${soon?' renew-soon':''}">
+      <div class="sub-icon">${s.icon}</div>
+      <div class="sub-info">
+        <div class="sub-name">${s.name}</div>
+        <div class="sub-meta">
+          <span class="badge badge-cat">${Tc(s.cat)}</span>
+          <span class="badge ${s.important?'badge-imp':'badge-unimp'}">${s.important?T('imp'):T('unimp')}</span>
+          ${soon ? `<span class="badge badge-renew">🔔 ${Math.ceil(diff)}d</span>` : ''}
+          <span>${s.renewDate}</span>
+        </div>
+      </div>
+      <div class="sub-right">
+        <div>
+          <div class="sub-price">$${s.price.toFixed(2)}</div>
+          <div class="sub-price-ann">$${(s.price*12).toFixed(0)}/yr</div>
+        </div>
+        ${s.cancelled
+          ? `<button class="btn-sm btn-restore" onclick="toggleSub(${s.id})">${T('restore')}</button>`
+          : `<button class="btn-sm btn-cancel" onclick="toggleSub(${s.id})">${T('cancel')}</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSub(id) {
+  const s = subs.find(x => x.id === id);
+  if (s) s.cancelled = !s.cancelled;
+  renderStats(); renderReminders(); renderList();
+}
+
+function addSub() {
+  const name = document.getElementById('f-name').value.trim();
+  const price = parseFloat(document.getElementById('f-price').value) || 0;
+  const cat = document.getElementById('f-cat').value;
+  const date = document.getElementById('f-date').value || new Date().toISOString().split('T')[0];
+  const imp = document.getElementById('f-imp').value === '1';
+  const icon = document.getElementById('f-icon').value.trim() || '📦';
+  if (!name) { document.getElementById('f-name').focus(); return; }
+  subs.push({ id: nextId++, name, icon, price, cat, important: imp, cancelled: false, renewDate: date });
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-price').value = '';
+  document.getElementById('f-icon').value = '';
+  renderStats(); renderReminders();
+  setTab('list'); renderList();
+}
+
+function renderChart() {
+  const cats = ['ent','work','edu','health','other'];
+  const colors = ['#7F77DD','#1D9E75','#378ADD','#D85A30','#888780'];
+  const active = subs.filter(s => !s.cancelled);
+  const totals = cats.map(c => active.filter(s => s.cat === c).reduce((a,s) => a + s.price, 0));
+  const total = totals.reduce((a,v) => a + v, 0) || 1;
+  const ctx = document.getElementById('myChart');
+  if (!ctx) return;
+  if (chartInst) { chartInst.destroy(); chartInst = null; }
+  chartInst = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels: cats.map(Tc), datasets: [{ data: totals, backgroundColor: colors, borderWidth: 0 }] },
+    options: {
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 14, color: getComputedStyle(document.body).getPropertyValue('--text') } } },
+      cutout: '65%'
+    }
+  });
+  document.getElementById('bars').innerHTML = cats.map((c,i) => {
+    const pct = Math.round(totals[i] / total * 100);
+    return `<div class="bar-row">
+      <div class="bar-label">${Tc(c)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${colors[i]}"></div></div>
+      <div class="bar-val">$${totals[i].toFixed(2)}</div>
+    </div>`;
+  }).join('');
+}
+
+async function sendAI() {
+  const input = document.getElementById('ai-input');
+  const msgs = document.getElementById('ai-msgs');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  const active = subs.filter(s => !s.cancelled).map(s => `${s.name}($${s.price}/mo,${Tc(s.cat)},${s.important?'imp':'unimp'},renew:${s.renewDate})`).join(', ');
+  msgs.innerHTML += `<div class="ai-msg user">${q}</div>`;
+  const load = document.createElement('div');
+  load.className = 'ai-msg bot loading';
+  load.textContent = T('thinking');
+  msgs.appendChild(load);
+  msgs.scrollTop = msgs.scrollHeight;
+  const sys = lang === 'ar'
+    ? `أنت مساعد ذكي لإدارة الاشتراكات. الاشتراكات النشطة: ${active}. أجب بالعربية باختصار ووضوح.`
+    : `You are a subscription management AI. Active subscriptions: ${active}. Answer briefly and helpfully in English.`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 400, system: sys, messages: [{ role: 'user', content: q }] })
+    });
+    const data = await res.json();
+    load.classList.remove('loading');
+    load.textContent = data.content?.[0]?.text || T('err');
+  } catch(e) {
+    load.classList.remove('loading');
+    load.textContent = T('err');
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+renderStats();
+renderReminders();
+renderList();
+</script>
+</body>
+</html>
